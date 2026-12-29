@@ -142,8 +142,18 @@ class subtype(abc.ABCMeta):
         if not isinstance(instance, self.__origin__) or isinstance(instance, Iterator):
             return False
         if self.__origin__ is Callable:
-            hints = get_type_hints(instance)
-            args = [hints.get(name, object) for name in inspect.signature(instance).parameters]
+            try:
+                params = inspect.signature(instance).parameters
+            except (TypeError, ValueError):
+                # An uninspectable callable cannot match a parameterized signature.
+                return False
+            source = instance
+            while isinstance(source, functools.partial):
+                source = source.func
+            if not (inspect.isroutine(source) or inspect.isclass(source)):
+                source = source.__call__
+            hints = get_type_hints(source)
+            args = [hints.get(name, object) for name in params]
             return issubclass(Callable[args, hints.get("return", object)], self)  # type: ignore
         if self.__origin__ is tuple and ... not in self.__args__:
             if len(instance) != len(self.__args__):

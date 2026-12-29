@@ -4,6 +4,7 @@ import sys
 import typing
 from array import array
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from functools import partial
 from typing import Literal, Union
 
 import pytest
@@ -159,6 +160,38 @@ def test_callable():
     assert issubclass(Callable[[int], int], subtype(Callable[..., int]))
     assert not issubclass(Callable[..., int], subtype(Callable[[int], int]))
     assert not issubclass(Callable, subtype(Callable[[], int]))
+
+
+def test_dispatch_with_callable_instance_and_partial():
+    @multimethod
+    def select(value: Callable):
+        return "fallback"
+
+    @select.register
+    def _(value: Callable[[int], str]):
+        return "typed"
+
+    class Formatter:
+        def __call__(self, value: "int") -> "str":
+            return str(value)
+
+    def format_value(prefix: str, value: int) -> str:
+        return prefix + str(value)
+
+    assert select(Formatter()) == "typed"
+    assert select(partial(format_value, "$")) == "typed"
+
+
+def test_uninspectable_callable_uses_fallback():
+    @multimethod
+    def select(value: Callable):
+        return "fallback"
+
+    @select.register
+    def _(value: Callable[[int], str]):
+        return "typed"
+
+    assert select(max) == "fallback"
 
 
 def test_final():
