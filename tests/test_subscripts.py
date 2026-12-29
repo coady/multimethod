@@ -112,6 +112,19 @@ def test_tuple():
     assert issubclass(tuple[bool, ...], subtype(tuple[int, ...]))
     assert matches(tuple[int], subtype(type[tuple[int, ...]]))
     assert not issubclass(tuple[int, float], subtype(tuple[int, ...]))
+    assert issubclass(subtype(tuple[()]), subtype(tuple[int, ...]))
+    assert not issubclass(tuple, subtype(tuple[int, ...]))
+
+    @multimethod
+    def func(_: tuple):
+        return tuple
+
+    @func.register
+    def _(_: tuple[int, ...]):
+        return int
+
+    assert func((0, 1)) is func(()) is int
+    assert func(("",)) is tuple
 
 
 def test_empty():

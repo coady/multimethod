@@ -104,7 +104,10 @@ class subtype(abc.ABCMeta):
             case builtins.tuple:
                 if issubclass(origin, tuple) and ... in self.__args__:
                     param = self.__args__[0]
-                    return all(arg is ... or issubclass(arg, param) for arg in args)
+                    # an unparametrized tuple has no args to check, unlike `tuple[()]`
+                    return origin is not subclass and all(
+                        arg is ... or issubclass(arg, param) for arg in args
+                    )
             case collections.abc.Callable:
                 params = self.__args__[:-1]
                 return (
