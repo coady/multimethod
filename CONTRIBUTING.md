@@ -12,4 +12,4 @@ The bug report template has specific suggestions on how to check if a type is co
 Feel free to open a new [discussion](https://github.com/coady/multimethod/discussions) for ideas, or an issue for concrete proposals.
 
 ## Contributing to code
-Contributions are welcome, though note that the code base is small and typically feature-complete. Starting with an issue is helpful.
+The code base is small and typically feature-complete. Please open an issue prior to any non-trivial pull request.
